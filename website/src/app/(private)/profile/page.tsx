@@ -118,6 +118,22 @@ export default function ProfilePage() {
                   </div>
                   <div>
                     <label className="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1">
+                      Date of Birth
+                    </label>
+                    <p className="text-on-surface font-semibold flex items-center gap-2">
+                      {isLoading ? (
+                        <span
+                          aria-busy="true"
+                          aria-label="Loading date of birth"
+                          className="inline-block h-5 w-32 animate-pulse rounded-md bg-slate-200"
+                        />
+                      ) : (
+                        userDetail?.dateOfBirth ?? '—'
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1">
                       Mobile Phone
                     </label>
                     <p className="text-on-surface font-semibold">+1 (555) 012-3456</p>

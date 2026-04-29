@@ -125,6 +125,7 @@ export interface UserDetail {
   lastName: string;
   role: string;
   isActive: boolean;
+  dateOfBirth?: string | null;
 }
 
 export type UserDetailSuccess = UserDetail;

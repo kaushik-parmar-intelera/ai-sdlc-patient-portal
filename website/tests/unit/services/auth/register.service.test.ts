@@ -7,7 +7,7 @@ import MockAdapter from 'axios-mock-adapter';
 
 import { mockResponses, validRegistrationInput } from '@/mocks/auth/register.mock';
 import { axiosClient } from '@/services/api/axios-client';
-import { registerUser } from '@/services/auth/register.service';
+import { formatDobForApi, registerUser } from '@/services/auth/register.service';
 import type { RegistrationError, RegistrationSuccess } from '@/types/auth.types';
 
 const mock = new MockAdapter(axiosClient);
@@ -46,7 +46,7 @@ describe('T016 — registerUser maps form fields to API payload', () => {
       email: 'jane.doe@example.com',
       password: 'SecurePass123!',
       confirmPassword: 'SecurePass123!',
-      dateOfBirth: '1990-06-15',
+      dateOfBirth: '06-15-1990',
     });
   });
 
@@ -91,6 +91,28 @@ describe('T016 — registerUser maps form fields to API payload', () => {
     await registerUser({ ...validRegistrationInput, lastName: '' });
 
     expect(capturedBody?.fullName).toBe('Jane');
+  });
+
+  it('converts dateOfBirth from YYYY-MM-DD to MM-DD-YYYY in the payload', async () => {
+    let capturedBody: Record<string, unknown> | undefined;
+
+    mock.onPost('/api/auth/register').reply((config) => {
+      capturedBody = JSON.parse(config.data as string);
+      return [
+        201,
+        {
+          success: true,
+          data: mockResponses.success.response,
+          error: null,
+          meta: { timestamp: '', version: '1.0' },
+        },
+      ];
+    });
+
+    // validRegistrationInput has dateOfBirth: '1990-06-15' (YYYY-MM-DD)
+    await registerUser({ ...validRegistrationInput, dateOfBirth: '1990-06-15' });
+
+    expect(capturedBody?.dateOfBirth).toBe('06-15-1990');
   });
 });
 
@@ -189,5 +211,61 @@ describe('T017 — registerUser returns correct types', () => {
     await registerUser(validRegistrationInput);
 
     expect(mock.history.post[0].url).toBe('/api/auth/register');
+  });
+
+  it('returns RegistrationError with DOB validation message when backend rejects dateOfBirth', async () => {
+    mock.onPost('/api/auth/register').reply(400, {
+      success: false,
+      data: null,
+      error: {
+        code: 'INVALID_INPUT',
+        message: 'dateOfBirth must be in MM-DD-YYYY format',
+        details: [{ field: 'dateOfBirth', reason: 'dateOfBirth must be in MM-DD-YYYY format' }],
+      },
+      meta: { timestamp: '', version: '1.0' },
+    });
+
+    const result = await registerUser({ ...validRegistrationInput, dateOfBirth: '1990-01-15' });
+
+    expect((result as RegistrationError).errorCode).toBe('INVALID_INPUT');
+    expect((result as RegistrationError).error).toContain('dateOfBirth');
+    expect((result as RegistrationError).field).toBe('dateOfBirth');
+  });
+});
+
+// ── T005: formatDobForApi ─────────────────────────────────────────────────────
+
+describe('formatDobForApi', () => {
+  it('converts 1990-01-15 (YYYY-MM-DD) to 01-15-1990 (MM-DD-YYYY)', () => {
+    expect(formatDobForApi('1990-01-15')).toBe('01-15-1990');
+  });
+
+  it('converts 2000-12-31 (YYYY-MM-DD) to 12-31-2000 (MM-DD-YYYY)', () => {
+    expect(formatDobForApi('2000-12-31')).toBe('12-31-2000');
+  });
+
+  it('returns empty string when given an empty string', () => {
+    expect(formatDobForApi('')).toBe('');
+  });
+});
+
+// ── T012: DOB edge cases ──────────────────────────────────────────────────────
+
+describe('T012 — registerUser DOB edge cases', () => {
+  it('formatDobForApi returns empty string for empty input (Zod prevents this reaching the API)', () => {
+    expect(formatDobForApi('')).toBe('');
+  });
+
+  it('sends dateOfBirth as MM-DD-YYYY even when input has leading zeros', async () => {
+    let capturedBody: Record<string, unknown> | undefined;
+
+    mock.onPost('/api/auth/register').reply((config) => {
+      capturedBody = JSON.parse(config.data as string);
+      return [201, { success: true, data: mockResponses.success.response, error: null, meta: { timestamp: '', version: '1.0' } }];
+    });
+
+    await registerUser({ ...validRegistrationInput, dateOfBirth: '2000-01-05' });
+
+    expect(capturedBody?.dateOfBirth).toBe('01-05-2000');
   });
 });

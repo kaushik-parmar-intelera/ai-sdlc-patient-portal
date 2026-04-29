@@ -321,5 +321,28 @@ describe('RegistrationForm Component', () => {
         expect(registerUser).toHaveBeenCalledWith(validRegistrationInput);
       });
     });
+
+    it('includes dateOfBirth in the registerUser call when form is submitted', async () => {
+      const user = userEvent.setup();
+      (registerUser as jest.Mock).mockResolvedValueOnce({
+        userId: 'usr_e7f4c2d9b1a5',
+        email: validRegistrationInput.email,
+        message: 'Registration successful',
+      });
+
+      render(<RegistrationForm />);
+      await fillValidForm(user);
+
+      const submitButton = screen.getByRole('button', { name: /complete registration/i });
+      await user.click(submitButton);
+
+      await waitFor(() => {
+        expect(registerUser).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dateOfBirth: validRegistrationInput.dateOfBirth,
+          })
+        );
+      });
+    });
   });
 });
