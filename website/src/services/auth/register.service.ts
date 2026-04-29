@@ -15,6 +15,19 @@ const RETRY_CONFIG = {
 const RETRYABLE_ERROR_CODES = new Set(['SERVER_ERROR', 'NETWORK_ERROR']);
 
 /**
+ * Converts a date string from YYYY-MM-DD (HTML date input format)
+ * to MM-DD-YYYY (backend API format).
+ *
+ * @param isoDate - Date string in YYYY-MM-DD format
+ * @returns Date string in MM-DD-YYYY format
+ */
+export function formatDobForApi(isoDate: string): string {
+  if (!isoDate) return isoDate;
+  const [year, month, day] = isoDate.split('-');
+  return `${month}-${day}-${year}`;
+}
+
+/**
  * Call the registration API endpoint with error handling and exponential backoff retry.
  *
  * Maps form fields to backend payload:
@@ -41,7 +54,7 @@ export async function registerUser(
     email: input.email,
     password: input.password,
     confirmPassword: input.confirmPassword,
-    dateOfBirth: input.dateOfBirth,
+    dateOfBirth: formatDobForApi(input.dateOfBirth),
   };
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {

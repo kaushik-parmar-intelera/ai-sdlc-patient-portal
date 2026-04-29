@@ -1,0 +1,17 @@
+{
+  "integration": "kiro",
+  "version": "0.5.0",
+  "installed_at": "2026-04-29T00:00:00.000000+00:00",
+  "files": {
+    ".kiro/skills/speckit-analyze/SKILL.md": "",
+    ".kiro/skills/speckit-checklist/SKILL.md": "",
+    ".kiro/skills/speckit-clarify/SKILL.md": "",
+    ".kiro/skills/speckit-constitution/SKILL.md": "",
+    ".kiro/skills/speckit-implement/SKILL.md": "",
+    ".kiro/skills/speckit-plan/SKILL.md": "",
+    ".kiro/skills/speckit-specify/SKILL.md": "",
+    ".kiro/skills/speckit-tasks/SKILL.md": "",
+    ".kiro/skills/speckit-taskstoissues/SKILL.md": "",
+    ".specify/integrations/kiro/scripts/update-context.sh": ""
+  }
+}
